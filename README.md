@@ -1,6 +1,6 @@
 # Scooter Parking Detection
 
-[![Tests](https://github.com/yunakinn/scooter-anomaly-detection/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/yunakinn/scooter-anomaly-detection/actions/workflows/tests.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Tests](https://github.com/yvnakim/scooter-anomaly-detection/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/yvnakim/scooter-anomaly-detection/actions/workflows/tests.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **From a parking photo to a report and a pickup route.**
 
@@ -136,7 +136,7 @@ These are sample input images, not annotated model predictions or evidence of de
 Use **Python 3.10 or later** and run commands from the repository root.
 
 ```bash
-git clone https://github.com/yunakinn/scooter-anomaly-detection.git
+git clone https://github.com/yvnakim/scooter-anomaly-detection.git
 cd scooter-anomaly-detection
 python -m venv .venv
 source .venv/bin/activate

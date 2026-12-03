@@ -145,7 +145,22 @@ def find_nearest_order(items, start_coords):
     return route
 
 
+def validate_start(start):
+    """Return start as a (lat, lon) float tuple, or raise ValueError."""
+    start_coords = LOCATION_COORDS[START_LOCATION] if start is None else start
+    try:
+        lat, lon = (float(value) for value in start_coords)
+        if not (math.isfinite(lat) and math.isfinite(lon) and -90 <= lat <= 90 and -180 <= lon <= 180):
+            raise ValueError
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError("start must contain a finite latitude and longitude in valid ranges") from exc
+    return (lat, lon)
+
+
 def optimize_route(priority_list: list, start: tuple = None) -> list:
+    # Validate before the empty-input shortcuts so a bad start is never silently ignored.
+    start_coords = validate_start(start)
+
     if not priority_list:
         return []
 
@@ -154,15 +169,6 @@ def optimize_route(priority_list: list, start: tuple = None) -> list:
 
     if not remaining:
         return []
-
-    start_coords = LOCATION_COORDS[START_LOCATION] if start is None else start
-    try:
-        lat, lon = (float(value) for value in start_coords)
-        if not (math.isfinite(lat) and math.isfinite(lon) and -90 <= lat <= 90 and -180 <= lon <= 180):
-            raise ValueError
-    except (TypeError, ValueError, OverflowError) as exc:
-        raise ValueError("start must contain a finite latitude and longitude in valid ranges") from exc
-    start_coords = (lat, lon)
 
     ordered_items = find_shortest_order(remaining, start_coords)
 

@@ -70,6 +70,12 @@ def test_invalid_start_fails_with_clear_error(start):
         routes.optimize_route([event()], start=start)
 
 
+@pytest.mark.parametrize("events", [[], [event(score=10)], [event(prediction="normal")]])
+def test_invalid_start_is_rejected_even_without_eligible_reports(events):
+    with pytest.raises(ValueError, match="latitude and longitude"):
+        routes.optimize_route(events, start=(91, 0))
+
+
 def test_empty_route_and_zero_distance():
     assert routes.optimize_route([]) == []
     assert routes.get_total_distance([]) == 0

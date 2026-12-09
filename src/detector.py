@@ -1,4 +1,5 @@
 from pathlib import Path
+import math
 import os
 
 from ultralytics import YOLO
@@ -20,13 +21,24 @@ DEFAULT_CLASS_NAMES = {
 class Detector:
     def __init__(self, model_path=DEFAULT_MODEL_PATH, prediction_threshold=0.5):
         self.model_path = str(model_path)
-        self.prediction_threshold = prediction_threshold
+        self.prediction_threshold = self._validated_threshold(prediction_threshold)
 
         if not Path(self.model_path).exists():
             raise FileNotFoundError(f"Model file not found: {self.model_path}")
 
         self.model = YOLO(self.model_path)
         self.class_names = self._load_class_names()
+
+    @staticmethod
+    def _validated_threshold(value):
+        # 0 would label images with no detections as abnormal; >1 never fires.
+        try:
+            value = float(value)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError(f"prediction_threshold must be a number in (0, 1]; got {value!r}") from exc
+        if not (math.isfinite(value) and 0 < value <= 1):
+            raise ValueError(f"prediction_threshold must be a number in (0, 1]; got {value!r}")
+        return value
 
     def _load_class_names(self):
         try:

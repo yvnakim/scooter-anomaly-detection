@@ -18,6 +18,7 @@ from dashboard.ui_components import (
     status_badge,
 )
 from src.route_optimizer import (
+    get_score,
     get_priority_list,
     optimize_route,
     get_total_distance,
@@ -34,13 +35,6 @@ from src.visualization import (
 
 
 STATUS_OPTIONS = ["확인 대기", "현장 확인 중", "처리 완료"]
-
-
-def get_score(event):
-    try:
-        return float(event.get("risk_score", event.get("violation_score", 0)) or 0)
-    except (TypeError, ValueError):
-        return 0.0
 
 
 def normalize_status(status):

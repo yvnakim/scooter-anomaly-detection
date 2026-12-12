@@ -2,12 +2,8 @@ import plotly.express as px
 import plotly.graph_objects as go
 import pandas as pd
 
-
-def get_score(event):
-    try:
-        return float(event.get("risk_score", event.get("violation_score", 0)) or 0)
-    except (TypeError, ValueError):
-        return 0.0
+# Share score parsing with routing so non-finite or out-of-range scores are never charted.
+from src.route_optimizer import get_score
 
 
 def make_empty_figure(title):

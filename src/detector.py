@@ -23,7 +23,8 @@ class Detector:
         self.model_path = str(model_path)
         self.prediction_threshold = self._validated_threshold(prediction_threshold)
 
-        if not Path(self.model_path).exists():
+        # is_file() so a directory (e.g. an unset weights/ folder) fails here, not inside YOLO.
+        if not Path(self.model_path).is_file():
             raise FileNotFoundError(f"Model file not found: {self.model_path}")
 
         self.model = YOLO(self.model_path)
@@ -70,7 +71,7 @@ class Detector:
     def predict(self, image_path):
         image_path = Path(image_path)
 
-        if not image_path.exists():
+        if not image_path.is_file():
             raise FileNotFoundError(f"Image file not found: {image_path}")
 
         results = self.model(str(image_path), verbose=False)[0]

@@ -1,4 +1,4 @@
-from src.event_system import create_detection_event
+from src.event_system import create_detection_event, get_next_event_id
 from src.risk_scorer import RiskScorer
 from src.report_state import report_key, is_duplicate_report
 from src.route_optimizer import get_priority_list
@@ -32,3 +32,9 @@ def test_normal_and_abnormal_results_still_score():
     scorer = RiskScorer()
     assert scorer.score(prediction="normal")["level"] == "정상 ⚪"
     assert scorer.score(prediction="abnormal", abnormal_confidence=.9)["risk_score"] == 90
+
+
+def test_next_event_id_skips_malformed_history_entries():
+    history = [None, "event", {"event_id": True}, {"event_id": "7"}, {}, {"event_id": 3}]
+    assert get_next_event_id(history) == 4
+    assert get_next_event_id([{"event_id": True}]) == 1

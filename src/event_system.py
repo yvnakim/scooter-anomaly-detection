@@ -32,7 +32,16 @@ LOCATIONS = [
 
 
 def get_next_event_id(existing_events=None):
-    return max((e.get("event_id", 0) for e in (existing_events or []) if isinstance(e.get("event_id"), int)), default=0) + 1
+    """Return one more than the largest integer event_id in the session history.
+
+    Non-dict entries and booleans (``True`` is an ``int`` subclass) are ignored
+    instead of crashing or being counted as id 1.
+    """
+    ids = (
+        e["event_id"] for e in (existing_events or [])
+        if isinstance(e, dict) and isinstance(e.get("event_id"), int) and not isinstance(e["event_id"], bool)
+    )
+    return max(ids, default=0) + 1
 
 
 def create_detection_event(

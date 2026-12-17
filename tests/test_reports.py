@@ -1,3 +1,5 @@
+import pytest
+
 from src.event_system import create_detection_event, get_next_event_id
 from src.risk_scorer import RiskScorer
 from src.report_state import report_key, is_duplicate_report
@@ -38,3 +40,28 @@ def test_next_event_id_skips_malformed_history_entries():
     history = [None, "event", {"event_id": True}, {"event_id": "7"}, {}, {"event_id": 3}]
     assert get_next_event_id(history) == 4
     assert get_next_event_id([{"event_id": True}]) == 1
+
+
+@pytest.mark.parametrize("confidence", ["n/a", float("nan"), float("inf"), -0.2, 1.5, None, [0.4]])
+def test_malformed_detection_confidences_are_stored_as_zero(confidence):
+    event = create_detection_event(
+        "photo.jpg",
+        detection_result={"prediction": "abnormal", "confidence": confidence, "abnormal_confidence": confidence},
+    )
+    assert (event["confidence"], event["abnormal_confidence"]) == (0.0, 0.0)
+
+
+@pytest.mark.parametrize("score", ["n/a", float("nan"), float("inf"), -1, 150, [40]])
+def test_malformed_scores_are_stored_as_zero(score):
+    event = create_detection_event("photo.jpg", score_result={"risk_score": score, "level": "판단 불가"})
+    assert event["risk_score"] == event["violation_score"] == 0.0
+
+
+def test_valid_detection_and_score_values_are_kept():
+    event = create_detection_event(
+        "photo.jpg",
+        detection_result={"prediction": "abnormal", "confidence": 0.82, "abnormal_confidence": "0.82"},
+        score_result={"violation_score": 82.0, "level": "매우 높음 🔴"},
+    )
+    assert (event["confidence"], event["abnormal_confidence"]) == (0.82, 0.82)
+    assert event["risk_score"] == event["violation_score"] == 82.0

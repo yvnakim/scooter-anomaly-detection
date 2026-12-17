@@ -1,4 +1,7 @@
 from datetime import datetime
+import math
+
+from src.route_optimizer import get_score
 
 
 LOCATIONS = [
@@ -44,6 +47,19 @@ def get_next_event_id(existing_events=None):
     return max(ids, default=0) + 1
 
 
+def _confidence_or_zero(value):
+    """Return ``value`` as a confidence in [0, 1], or 0.0 if it is missing or invalid.
+
+    Keeps malformed detector output (``"n/a"``, NaN, out-of-range values) from
+    crashing event creation or being stored on the event.
+    """
+    try:
+        value = float(value or 0.0)
+    except (TypeError, ValueError, OverflowError):
+        return 0.0
+    return value if math.isfinite(value) and 0 <= value <= 1 else 0.0
+
+
 def create_detection_event(
     image_path,
     location=None,
@@ -72,18 +88,14 @@ def create_detection_event(
     if detection_result:
         event.update({
             "prediction": detection_result.get("prediction", "none"),
-            "confidence": float(detection_result.get("confidence", 0.0) or 0.0),
-            "abnormal_confidence": float(detection_result.get("abnormal_confidence", 0.0) or 0.0),
+            "confidence": _confidence_or_zero(detection_result.get("confidence")),
+            "abnormal_confidence": _confidence_or_zero(detection_result.get("abnormal_confidence")),
             "detections": detection_result.get("detections", [])
         })
 
     if score_result:
-        score = float(
-            score_result.get(
-                "risk_score",
-                score_result.get("violation_score", 0.0)
-            ) or 0.0
-        )
+        # Same parsing as routing and charts: invalid scores become 0.0 instead of raising.
+        score = get_score(score_result)
 
         event.update(score_result)
         event["risk_score"] = score

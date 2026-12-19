@@ -66,13 +66,22 @@ def normalize_event(event):
 
 
 def get_priority_list(events: list) -> list:
+    """Return pickup candidates sorted by descending score.
+
+    Malformed entries (non-dicts, non-string locations) are skipped, matching
+    how event ids ignore them, instead of crashing the admin dashboard.
+    """
     valid = []
 
     for event in events:
+        if not isinstance(event, dict):
+            continue
+
         item = normalize_event(event)
         score = get_score(item)
 
-        if item.get("location") not in LOCATION_COORDS:
+        location = item.get("location")
+        if not isinstance(location, str) or location not in LOCATION_COORDS:
             continue
 
         if item.get("prediction") != "abnormal":

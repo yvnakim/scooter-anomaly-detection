@@ -27,6 +27,12 @@ def test_ineligible_reports_cannot_enter_a_route(overrides):
     assert routes.optimize_route([event(**overrides)]) == []
 
 
+@pytest.mark.parametrize("malformed", [None, "event", 3, ["본관 앞"], event(location=["본관 앞"]), event(location=None)])
+def test_malformed_entries_are_skipped(malformed):
+    assert routes.get_priority_list([malformed, event(score=60)]) == [routes.normalize_event(event(score=60))]
+    assert [e["visit_order"] for e in routes.optimize_route([malformed, event(score=60)])] == [1]
+
+
 def test_priority_is_descending_and_legacy_scores_are_supported():
     legacy = {"location": "본관 앞", "violation_score": "80", "prediction": "abnormal"}
     selected = routes.get_priority_list([event(score=50), legacy, event(score=95)])

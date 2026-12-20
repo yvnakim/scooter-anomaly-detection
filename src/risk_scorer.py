@@ -11,6 +11,13 @@ VIOLATION_LEVELS = [
 
 class RiskScorer:
     def _validated_confidence(self, value):
+        """Return ``value`` as a float in [0, 1], or None if it is not a valid confidence.
+
+        Booleans are rejected: ``float(True)`` is 1.0, which would otherwise turn a
+        malformed detector flag into a maximum-risk report.
+        """
+        if isinstance(value, bool):
+            return None
         try:
             value = float(value)
         except (TypeError, ValueError, OverflowError):

@@ -7,7 +7,7 @@ from src.risk_scorer import RiskScorer
 from src.route_optimizer import get_priority_list
 
 
-INVALID = [float("nan"), float("inf"), float("-inf"), None, "invalid", -0.1, 1.1, 10**400]
+INVALID = [float("nan"), float("inf"), float("-inf"), None, "invalid", -0.1, 1.1, 10**400, True, False]
 
 
 @pytest.mark.parametrize("confidence", INVALID)

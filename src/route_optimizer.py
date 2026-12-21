@@ -197,8 +197,24 @@ def optimize_route(priority_list: list, start: tuple = None) -> list:
     return route
 
 
+def _leg_distance(item) -> float:
+    """Return a route leg in meters, or 0.0 when the entry or value is malformed."""
+    if not isinstance(item, dict):
+        return 0.0
+    value = item.get("distance_from_prev", 0)
+    if isinstance(value, bool):
+        return 0.0
+    try:
+        distance = float(value or 0)
+    except (TypeError, ValueError, OverflowError):
+        return 0.0
+    return distance if math.isfinite(distance) and distance >= 0 else 0.0
+
+
 def get_total_distance(route: list) -> float:
-    return round(
-        sum(float(item.get("distance_from_prev", 0) or 0) for item in route),
-        1
-    )
+    """Sum the route legs in meters, rounded to 0.1 m.
+
+    Malformed entries or distances count as zero, so one bad record cannot
+    crash the admin dashboard or turn the total into NaN.
+    """
+    return round(sum(_leg_distance(item) for item in route), 1)

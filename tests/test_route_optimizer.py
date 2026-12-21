@@ -88,3 +88,12 @@ def test_empty_route_and_zero_distance():
     result = routes.optimize_route([event()])
     assert result[0]["distance_from_prev"] == 0
     assert routes.get_total_distance(result) == 0
+
+
+@pytest.mark.parametrize("bad", [
+    None, "leg", {"distance_from_prev": "far"}, {"distance_from_prev": float("nan")},
+    {"distance_from_prev": float("inf")}, {"distance_from_prev": -5}, {"distance_from_prev": True},
+    {"distance_from_prev": [1]},
+])
+def test_total_distance_ignores_malformed_legs(bad):
+    assert routes.get_total_distance([{"distance_from_prev": 12.34}, bad, {"distance_from_prev": "7.5"}]) == 19.8

@@ -179,8 +179,10 @@ def plot_incidents_by_location(events: list):
         if event.get("prediction") == "abnormal"
     ]
 
+    # A present-but-empty location (None or "") would otherwise be dropped by
+    # value_counts() or drawn as an unlabeled bar, so count it as unknown.
     locations = [
-        event.get("location", "알 수 없음")
+        event.get("location") or "알 수 없음"
         for event in abnormal_events
     ]
 

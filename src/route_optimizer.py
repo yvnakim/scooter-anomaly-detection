@@ -46,6 +46,13 @@ def get_score(event):
 
 
 def distance_meters(a, b):
+    """Approximate straight-line distance in meters between two (lat, lon) points.
+
+    Uses fixed meters-per-degree factors (111 km per degree of latitude,
+    88 km per degree of longitude, which matches the campus latitude of about
+    37.3°N). This is accurate enough for ranking pickup stops a few hundred
+    meters apart, but is not a general geodesic distance.
+    """
     lat1, lon1 = a
     lat2, lon2 = b
 
@@ -103,6 +110,10 @@ def get_priority_list(events: list) -> list:
 
 
 def calculate_route_distance(order, start_coords):
+    """Return the open-path length in meters from ``start_coords`` through ``order``.
+
+    The route ends at the last stop; no return trip to the start is added.
+    """
     total = 0.0
     current = start_coords
 
@@ -115,6 +126,12 @@ def calculate_route_distance(order, start_coords):
 
 
 def find_shortest_order(items, start_coords):
+    """Order pickup items to minimise the open-path distance from ``start_coords``.
+
+    Up to 8 items are searched exhaustively (8! = 40,320 orders). Larger inputs
+    fall back to the greedy nearest-neighbour order, which is fast but may not
+    be optimal.
+    """
     if len(items) <= 1:
         return items
 
@@ -135,6 +152,7 @@ def find_shortest_order(items, start_coords):
 
 
 def find_nearest_order(items, start_coords):
+    """Greedy route: repeatedly visit the closest remaining item."""
     remaining = list(items)
     route = []
     current = start_coords
@@ -167,6 +185,15 @@ def validate_start(start):
 
 
 def optimize_route(priority_list: list, start: tuple = None) -> list:
+    """Return eligible pickup reports in visiting order.
+
+    Reports are filtered with :func:`get_priority_list` (abnormal, unresolved,
+    known location, score >= ``PICKUP_SCORE_THRESHOLD``) and ordered with
+    :func:`find_shortest_order`. Each returned item is a copy of the report with
+    ``visit_order`` (1-based) and ``distance_from_prev`` (meters, rounded to
+    0.1 m) added. ``start`` defaults to ``START_LOCATION``; an invalid start
+    raises ``ValueError`` even when no report is eligible.
+    """
     # Validate before the empty-input shortcuts so a bad start is never silently ignored.
     start_coords = validate_start(start)
 

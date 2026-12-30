@@ -42,7 +42,7 @@ def test_next_event_id_skips_malformed_history_entries():
     assert get_next_event_id([{"event_id": True}]) == 1
 
 
-@pytest.mark.parametrize("confidence", ["n/a", float("nan"), float("inf"), -0.2, 1.5, None, [0.4]])
+@pytest.mark.parametrize("confidence", ["n/a", float("nan"), float("inf"), -0.2, 1.5, None, [0.4], True])
 def test_malformed_detection_confidences_are_stored_as_zero(confidence):
     event = create_detection_event(
         "photo.jpg",

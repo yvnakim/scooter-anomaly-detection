@@ -51,8 +51,11 @@ def _confidence_or_zero(value):
     """Return ``value`` as a confidence in [0, 1], or 0.0 if it is missing or invalid.
 
     Keeps malformed detector output (``"n/a"``, NaN, out-of-range values) from
-    crashing event creation or being stored on the event.
+    crashing event creation or being stored on the event. Booleans are rejected
+    like in ``RiskScorer``: ``float(True)`` is 1.0, a maximum confidence.
     """
+    if isinstance(value, bool):
+        return 0.0
     try:
         value = float(value or 0.0)
     except (TypeError, ValueError, OverflowError):
